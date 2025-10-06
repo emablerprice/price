@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>eMabler Pricing Tool – Pro / Ultra / Infinity</title>
+  <style>
+    :root {
+      --bg: #0b1020;            /* deep navy */
+      --panel: #121a34;         /* card background */
+      --muted: #8ca0ff;         /* accents */
+      --text: #e9eefc;          /* primary text */
+      --text-dim: #a9b4d6;      /* secondary text */
+      --good: #2ad38b;          /* green */
+      --warn: #ffd166;          /* amber */
+      --bad: #ff6b6b;           /* red */
+      --chip: #1a244a;          /* input bg */
+      --border: #24305f;        /* borders */
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1000px 800px at 80% -10%, #1c2551 0, rgba(28,37,81,0) 60%),
+                  radial-gradient(900px 600px at -10% 110%, #172048 0, rgba(23,32,72,0) 60%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap: 16px; margin-bottom: 22px; }
+    h1 { font-size: clamp(22px, 3vw, 30px); margin: 0; letter-spacing: 0.2px; }
+    .sub { color: var(--text-dim); font-size: 14px; }
+
+    .grid { display:grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+
+    .card { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+            border: 1px solid var(--border); border-radius: 16px; padding: 18px; backdrop-filter: blur(6px);
+            box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+    .card h2 { margin: 0 0 6px; font-size: 18px; }
+    .card .hint { color: var(--text-dim); font-size: 12px; margin-bottom: 12px; }
+
+    .row { display:grid; grid-template-columns: 1fr auto; gap: 10px; align-items:center; padding: 10px 0; border-bottom:1px dashed var(--border); }
+    .row:last-child { border-bottom: 0; }
+
+    .label { color: var(--text); }
+    .price { font-variant-numeric: tabular-nums; }
+
+    .pill { display:inline-flex; align-items:center; gap:8px; background: var(--chip); padding: 8px 10px; border:1px solid var(--border); border-radius: 999px; }
+    .pill select, .pill input { background: transparent; border: 0; outline: none; color: var(--text); font-size:14px; }
+    .pill input[type="number"] { width: 110px; text-align:right; padding-right: 2px; }
+
+    .chips { display:flex; flex-wrap: wrap; gap: 10px; }
+
+    .muted { color: var(--text-dim); font-size: 12px; }
+
+    .two { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+
+    .totals { display:grid; gap: 10px; }
+    .total-line { display:flex; justify-content: space-between; align-items:center; padding: 8px 12px; background: #0f1630; border:1px solid var(--border); border-radius: 12px; }
+    .total-line .k { color: var(--text-dim); }
+    .total-line .v { font-weight: 700; }
+
+    .emph { color: var(--muted); font-weight: 700; }
+    .save { color: var(--good); font-weight:700; }
+    .warn { color: var(--warn); font-weight:700; }
+
+    details { border:1px solid var(--border); border-radius:12px; padding: 10px 12px; }
+    summary { cursor: pointer; color: var(--text-dim); }
+
+    .disabled { opacity: .45; filter: grayscale(0.2); }
+    .badge { font-size: 10px; letter-spacing:.2px; text-transform: uppercase; padding: 2px 6px; border:1px solid var(--border); border-radius: 999px; color: var(--text-dim); }
+
+    .footer-note { color: var(--text-dim); font-size: 12px; margin-top: 12px; }
+    a { color: var(--muted); }
+    .small { font-size: 11px; color: var(--text-dim); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>eMabler Pricing Tool</h1>
+        <div class="sub">Calculate Pro / Ultra / Infinity pricing with optional features and usage tiers.</div>
+      </div>
+      <div class="pill">
+        <span>Customer</span>
+        <select id="cust2026"></select>
+      </div>
+      <div class="pill">
+        <span>Plan</span>
+        <select id="plan">
+          <option value="Pro">Pro</option>
+          <option value="Ultra">Ultra</option>
+          <option value="Infinity">Infinity</option>
+        </select>
+      </div>
+    </header>
+
+    <h2 style="margin:6px 0 0 2px">2026 Pricing</h2>
+    <div class="grid">
+      <!-- LEFT: configuration -->
+      <section class="card" id="featuresCard">
+        <h2>Core & Optional Features</h2>
+        <div class="hint">Toggle what you need. Availability & pricing adapt per plan.</div>
+
+        <div class="row"><div class="label">Connected charge points</div><div class="price emph">Unlimited</div></div>
+        <div class="row"><div class="label">eMabler Connect, CPMS</div><div class="price">0 €</div></div>
+        <div class="row"><div class="label">Cloud DLM</div><div class="price">0 €</div></div>
+        <div class="row">
+          <div class="label">RTU Licence <span class="muted">(one-time)</span></div>
+          <div class="price" id="rtuPrice">—</div>
+        </div>
+
+        <h2 style="margin-top:16px">Optional Features</h2>
+        <div class="two">
+          <label class="pill"><input type="checkbox" data-opt="energyMgmt"/> <span>Energy management</span> <span class="muted" id="p_energyMgmt"></span></label>
+          <label class="pill"><input type="checkbox" data-opt="tariff"/> <span>Tariff engine</span> <span class="muted" id="p_tariff"></span></label>
+          <label class="pill"><input type="checkbox" data-opt="adhoc"/> <span>Ad hoc payment</span> <span class="muted" id="p_adhoc"></span></label>
+          <label class="pill"><input type="checkbox" data-opt="roaming"/> <span>Managed roaming &amp; PnC</span> <span class="muted" id="p_roaming"></span></label>
+        </div>
+
+        <h2 style="margin-top:16px">APIs, Connectors & Endpoints</h2>
+        <div class="chips">
+          <span class="pill disabled">eMabler Premium APIs <span class="muted">0 €</span></span>
+          <label class="pill"><input type="checkbox" data-opt="ocppGW"/> 3rd party OCPP GW <span class="muted" id="p_ocppGW"></span></label>
+          <label class="pill"><input type="checkbox" data-opt="ocpi"/> OCPI library <span class="muted" id="p_ocpi"></span></label>
+          <label class="pill"><input type="checkbox" data-opt="customAPI"/> Connector, Custom API <span class="muted" id="p_customAPI"></span></label>
+          <label class="pill"><input type="checkbox" data-opt="sso"/> Single Sign On <span class="muted" id="p_sso"></span></label>
+          <label class="pill"><input type="checkbox" data-opt="vpn"/> VPN tunnel <span class="muted" id="p_vpn"></span></label>
+          <label class="pill"><input type="checkbox" data-opt="mobile"/> Mobile app endpoints <span class="muted" id="p_mobile"></span></label>
+          <span class="pill disabled">Data endpoint, fixed <span class="muted">0 €</span></span>
+          <label class="pill"><input type="checkbox" data-opt="dynamicData"/> Data endpoint, dynamic <span class="muted" id="p_dynamicData"></span></label>
+          <label class="pill"><input type="checkbox" data-opt="energyReporting"/> Energy reporting endpoints <span class="muted" id="p_energyReporting"></span></label>
+          <label class="pill"><input type="checkbox" data-opt="dataValidation"/> Data validation <span class="muted" id="p_dataValidation"></span></label>
+        </div>
+
+        <h2 style="margin-top:16px">Intelligent Suite</h2>
+        <div class="chips">
+          <label class="pill"><input type="checkbox" data-opt="insights"/> Data Insights <span class="muted" id="p_insights"></span></label>
+          <label class="pill"><input type="checkbox" data-opt="health"/> Health Engine <span class="muted" id="p_health"></span></label>
+          <span class="pill disabled">Energy Optimization (Smart Suggest / Smart Price) <span class="badge">no list price</span></span>
+        </div>
+
+        <h2 style="margin-top:16px">Support level</h2>
+        <div class="chips">
+          <label class="pill">Level
+            <select id="support">
+              <option value="Bronze">Bronze</option>
+              <option value="Silver">Silver</option>
+              <option value="Gold">Gold</option>
+              <option value="Platinum">Platinum</option>
+            </select>
+          </label>
+          <span class="pill"><span class="muted">Monthly</span> <strong id="supportMonthly">—</strong></span>
+        </div>
+
+        <details style="margin-top:12px">
+          <summary>Assumptions & notes</summary>
+          <ul class="muted">
+            <li>Feature prices are treated as <em>one-time</em> unless clearly indicated as usage-based (sessions/API messages) or monthly (support).</li>
+            <li>Session and API message tiers are annual commitments; you can manually pick a tier or leave it on <strong>Auto</strong> and we'll choose the cheapest option.</li>
+            <li>Availability: Some options are not available on Pro (shown as N/A/disabled). Infinity often includes options at 0 €.</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- RIGHT: usage & totals -->
+      <section class="card">
+        <h2>Usage & Tiering</h2>
+        <div class="hint">Enter estimated <strong>monthly</strong> volumes. Choose a tier explicitly or leave on <strong>Auto (cheapest)</strong>.</div>
+
+        <div class="row">
+          <div class="label">Charging sessions / month</div>
+          <div class="chips">
+            <span class="pill"><input type="number" id="sessions" min="0" step="1" value="0"/></span>
+            <label class="pill">Tier <select id="sessionsMode"></select></label>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label">Push API messages / month</div>
+          <div class="chips">
+            <span class="pill"><input type="number" id="push" min="0" step="1" value="0"/></span>
+            <label class="pill">Tier <select id="pushMode"></select></label>
+          </div>
+        </div>
+        <div class="row">
+          <div class="label">REST API messages / month</div>
+          <div class="chips">
+            <span class="pill"><input type="number" id="rest" min="0" step="1" value="0"/></span>
+            <label class="pill">Tier <select id="restMode"></select></label>
+          </div>
+        </div>
+
+        <h2 style="margin-top:14px">Totals</h2>
+        <div class="totals">
+          <div class="total-line"><div class="k">One-time features</div><div class="v" id="oneTime">0 €</div></div>
+          <div class="total-line"><div class="k">Support (monthly)</div><div class="v" id="supportM">0 €</div></div>
+          <div class="total-line"><div class="k">Usage – Sessions (monthly)</div><div class="v" id="sessionsCost">0 €</div></div>
+          <div class="total-line"><div class="k">Usage – Push API (monthly)</div><div class="v" id="pushCost">0 €</div></div>
+          <div class="total-line"><div class="k">Usage – REST API (monthly)</div><div class="v" id="restCost">0 €</div></div>
+          <div class="total-line" style="border-width:2px"><div class="k emph">Estimated Total (monthly)</div><div class="v emph" id="grandMonthly">0 €</div></div>
+          <div class="total-line"><div class="k">Estimated Total (annual, incl. tiers)</div><div class="v" id="grandAnnual">0 €</div></div>
+        </div>
+
+        <div class="footer-note">Tiers can be picked manually. Where tiers are annual, we compute a prorated monthly view.</div>
+
+        <div id="explanations" class="footer-note" style="margin-top:10px"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- === 2025 CUSTOMER SNAPSHOT & WHAT‑IF === -->
+  <div class="container">
+    <section class="card" id="y2025Card">
+      <h2>2025 Customer Snapshot → 2026 Pricing (What‑if)</h2>
+      <div class="hint">Enter <strong>9/2025</strong> monthly values and compare with the computed <strong>2026</strong> monthly estimate above. Data saves locally (browser only).</div>
+
+      <div class="chips" style="margin:8px 0 14px">
+        <label class="pill">Customer
+          <select id="custSelect"></select>
+        </label>
+        <span class="pill"><input id="custName" placeholder="Customer name"/></span>
+        <button class="pill" id="custSave" style="cursor:pointer">💾 Save</button>
+      </div>
+
+      <div>
+        <h3 style="margin:4px 0 6px">9/2025 Actuals</h3>
+        <div class="row"><div class="label">Current package</div><div class="chips"><label class="pill"> <select id="custPlan"><option>Pro</option><option selected>Ultra</option><option>Infinity</option></select></label></div></div>
+        <div class="row"><div class="label">Support level</div><div class="chips"><label class="pill"> <select id="custSupport"><option>Bronze</option><option selected>Silver</option><option>Gold</option><option>Platinum</option></select></label></div></div>
+        <div class="row"><div class="label">Invoice 9/2025 sum</div><div class="chips"><span class="pill"><input type="number" id="custInvoice" min="0" step="0.01" value="0"/></span></div></div>
+        <div class="row"><div class="label">Sessions in 9/2025</div><div class="chips"><span class="pill"><input type="number" id="custSessions" min="0" step="1" value="0"/></span></div></div>
+        <div class="row"><div class="label">API calls, REST</div><div class="chips"><span class="pill"><input type="number" id="custREST" min="0" step="1" value="0"/></span> <span class="muted" id="custRESTCalcHint"></span></div></div>
+      </div>
+
+      <h3 style="margin:14px 0 6px">Results</h3>
+      <div class="totals">
+        <div class="total-line"><div class="k">2026 monthly estimate (from top)</div><div class="v" id="custWith2026V">0 €</div></div>
+        <div class="total-line"><div class="k">9/2025 sum (actual, input)</div><div class="v" id="custActualV">0 €</div></div>
+        <div class="total-line" style="border-width:2px"><div class="k emph">Difference (2026 − 2025)</div><div class="v emph" id="custDiffV">0 €</div></div>
+      </div>
+      <div id="cust2025Notes" class="footer-note" style="margin-top:6px"></div>
+
+      <div class="footer-note">2025 rules: Sessions billed only on Ultra; REST includes 200k/month then 100k packages at 150 €; Push not auto‑priced (20M included, above agreed separately).</div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- Formatting helpers ----------
+    const currency = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+    const money    = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(n);
+    const perUnit  = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 3, maximumFractionDigits: 5 }).format(n);
+    const setText  = (id, value) => { const el=document.getElementById(id); if (el) el.textContent = value; };
+
+    // ---------- Data ----------
+    const PLANS = ["Pro","Ultra","Infinity"];
+    let selected2026CustomerName = null;
+
+    const CORE = { rtu: { Pro: 750, Ultra: 1000, Infinity: 4000 } };
+    const OPTIONAL = {
+      energyMgmt: { label: 'Energy management', Pro: null, Ultra: 500, Infinity: 0 },
+      tariff:     { label: 'Tariff engine',     Pro: null, Ultra: 350, Infinity: 0 },
+      adhoc:      { label: 'Ad hoc payment',    Pro: null, Ultra: 350, Infinity: 0 },
+      roaming:    { label: 'Managed roaming & PnC', Pro: null, Ultra: 350, Infinity: 0 },
+    };
+    const APIS = {
+      ocppGW: { label: '3rd party OCPP GW', Pro: 350, Ultra: 350, Infinity: 0 },
+      ocpi: { label: 'OCPI library', Pro: 350, Ultra: 350, Infinity: 0 },
+      customAPI: { label: 'Connector, Custom API', Pro: 350, Ultra: 350, Infinity: 0 },
+      sso: { label: 'Single Sign On', Pro: 350, Ultra: 350, Infinity: 0 },
+      vpn: { label: 'VPN tunnel', Pro: 350, Ultra: 350, Infinity: 0 },
+      mobile: { label: 'Mobile app endpoints', Pro: 350, Ultra: 350, Infinity: 0 },
+      dynamicData: { label: 'Data endpoint, dynamic', Pro: 500, Ultra: 500, Infinity: 500 },
+      energyReporting: { label: 'Energy reporting endpoints', Pro: 1000, Ultra: 1000, Infinity: 0 },
+      dataValidation: { label: 'Data validation', Pro: 1000, Ultra: 1000, Infinity: 0 },
+    };
+    const SUITE = {
+      insights: { label: 'Data Insights', Pro: 350, Ultra: 350, Infinity: 0 },
+      health:   { label: 'Health Engine', Pro: 350, Ultra: 350, Infinity: 0 },
+    };
+    const SUPPORT = {
+      Bronze:   { Pro: 290,  Ultra: 290,  Infinity: null },
+      Silver:   { Pro: 490,  Ultra: 490,  Infinity: 490 },
+      Gold:     { Pro: 1490, Ultra: 1490, Infinity: 1490 },
+      Platinum: { Pro: 2490, Ultra: 2490, Infinity: 2490 },
+    };
+
+    // Usage tiers (2026)
+    const SESSIONS = { ppuUnit: 0.15, tiers: [
+      { name: 'T1', annualQty: 120_000,  unitPrice: 0.11,  annualPrice: 13_200 },
+      { name: 'T2', annualQty: 260_000,  unitPrice: 0.10,  annualPrice: 26_000 },
+      { name: 'T3', annualQty: 550_000,  unitPrice: 0.09,  annualPrice: 49_500 },
+      { name: 'T4', annualQty: 1_160_000,unitPrice: 0.08,  annualPrice: 92_800 },
+      { name: 'T5', annualQty: 2_440_000,unitPrice: 0.07,  annualPrice: 170_800 },
+      { name: 'T6', annualQty: 5_130_000,unitPrice: 0.06,  annualPrice: 307_800 },
+    ]};
+    const PUSH = { ppuUnit: 0.0015, tiers: [
+      { name: 'P1', annualQty: 20_000_000,  unitPrice: 0.00011, annualPrice: 2_200 },
+      { name: 'P2', annualQty: 50_000_000,  unitPrice: 0.00010, annualPrice: 5_000 },
+      { name: 'P3', annualQty: 125_000_000, unitPrice: 0.00009, annualPrice: 11_250 },
+      { name: 'P4', annualQty: 313_000_000, unitPrice: 0.00008, annualPrice: 25_040 },
+      { name: 'P5', annualQty: 783_000_000, unitPrice: 0.00007, annualPrice: 54_810 },
+      { name: 'P6', annualQty: 1_958_000_000,unitPrice: 0.00006, annualPrice: 117_480 },
+    ]};
+    const REST = { ppuUnit: 0.0011, tiers: [
+      { name: 'R1', annualQty: 2_000_000,   unitPrice: 0.0011, annualPrice: 2_200 },
+      { name: 'R2', annualQty: 5_000_000,   unitPrice: 0.0010, annualPrice: 5_000 },
+      { name: 'R3', annualQty: 12_500_000,  unitPrice: 0.0009, annualPrice: 11_250 },
+      { name: 'R4', annualQty: 31_300_000,  unitPrice: 0.0008, annualPrice: 25_040 },
+      { name: 'R5', annualQty: 78_300_000,  unitPrice: 0.0007, annualPrice: 54_810 },
+      { name: 'R6', annualQty: 195_800_000, unitPrice: 0.0006, annualPrice: 117_480 },
+    ]};
+
+    // ---------- Utilities & mapping ----------
+    const normalizePlanUI     = (p) => (p==='Pro'||p==='Ultra'||p==='Infinity') ? p : 'Pro';
+    const normalizeSupportUI  = (s) => (s==='Bronze'||s==='Silver'||s==='Gold'||s==='Platinum') ? s : 'Silver';
+    const mapPlan2026From2025 = (p) => (p==='Starter') ? 'Pro' : normalizePlanUI(p);
+
+    // Build tier dropdown options
+    function buildTierOptions(selectId, model) {
+      const el = document.getElementById(selectId);
+      el.innerHTML = '';
+      const opts = [
+        { v: 'AUTO', t: 'Auto (cheapest)' },
+        { v: 'PPU',  t: 'Pay-per-use' },
+        ...model.tiers.map(t => ({ v: t.name, t: `${t.name} — ${t.annualQty.toLocaleString()}/yr @ ${perUnit(t.unitPrice)} (~${money(t.annualPrice/12)}/mo)` }))
+      ];
+      for (const o of opts) { const op=document.createElement('option'); op.value=o.v; op.textContent=o.t; el.appendChild(op); }
+      el.value = 'AUTO';
+    }
+
+    // <<< Ensure bestUsagePricing is defined BEFORE it's used >>>
+    function bestUsagePricing(monthlyQty, ppuUnit, tiers, forcedMode = 'AUTO') {
+      const annualQty = monthlyQty * 12;
+      const ppuAnnualCost = monthlyQty === 0 ? 0 : annualQty * ppuUnit;
+
+      if (forcedMode === 'PPU') {
+        const annualCost = ppuAnnualCost;
+        return { mode: 'PPU', ref: null, annualCost, monthlyCost: annualCost/12,
+          explain: monthlyQty === 0 ? `No usage — cost is 0 €.` : `Selected PPU at ${perUnit(ppuUnit)} per unit for ~${monthlyQty.toLocaleString()} / mo.` };
+      }
+      const forcedTier = tiers.find(t => t.name === forcedMode);
+      if (forcedTier) {
+        return { mode: 'TIER', ref: forcedTier, annualCost: forcedTier.annualPrice, monthlyCost: forcedTier.annualPrice/12,
+          explain: `Selected ${forcedTier.name}: ${money(forcedTier.annualPrice)} / yr covers up to ${forcedTier.annualQty.toLocaleString()} units (~${Math.round(forcedTier.annualQty/12).toLocaleString()}/mo).` };
+      }
+
+      let best = { mode: 'PPU', ref: null, annualCost: ppuAnnualCost, monthlyCost: ppuAnnualCost/12, effPerUnit: monthlyQty>0 ? (ppuAnnualCost/annualQty) : ppuUnit };
+      for (const t of tiers) { if (t.annualPrice < best.annualCost) best = { mode: 'TIER', ref: t, annualCost: t.annualPrice, monthlyCost: t.annualPrice/12, effPerUnit: t.unitPrice }; }
+      best.explain = (monthlyQty === 0)
+        ? `No usage — cost is 0 €.`
+        : (best.mode === 'PPU'
+          ? `Auto picked PPU at ${perUnit(ppuUnit)} per unit for ~${monthlyQty.toLocaleString()} / mo.`
+          : `Auto picked ${best.ref.name}: ${money(best.ref.annualPrice)} / yr covers up to ${best.ref.annualQty.toLocaleString()} units (~${Math.round(best.ref.annualQty/12).toLocaleString()}/mo).`);
+      return best;
+    }
+
+    // ---------- 2026 Refresh ----------
+    function refresh() {
+      const plan = document.getElementById('plan').value;
+
+      // RTU
+      setText('rtuPrice', money(CORE.rtu[plan]));
+
+      // Optional availability labels
+      for (const [key, obj] of Object.entries(OPTIONAL)) {
+        const el = document.querySelector(`input[data-opt="${key}"]`);
+        const tag = document.getElementById(`p_${key}`);
+        const price = obj[plan];
+        if (price === null) { el.checked=false; el.disabled=true; el.parentElement.classList.add('disabled'); tag.textContent = 'N/A on ' + plan; }
+        else { el.disabled=false; el.parentElement.classList.remove('disabled'); tag.textContent = price === 0 ? 'Included' : money(price); }
+      }
+
+      // APIs & Suite labels
+      for (const group of [APIS, SUITE]) {
+        for (const [key, obj] of Object.entries(group)) {
+          const el = document.querySelector(`input[data-opt="${key}"]`);
+          const tag = document.getElementById(`p_${key}`);
+          const price = obj[plan];
+          el.disabled = false; el.parentElement.classList.remove('disabled');
+          tag.textContent = price === 0 ? 'Included' : money(price);
+        }
+      }
+
+      // Support pricing
+      const supportSel = document.getElementById('support');
+      let supportPrice = SUPPORT[supportSel.value][plan];
+      if (supportPrice === null) { supportSel.value = 'Silver'; supportPrice = SUPPORT['Silver'][plan]; }
+      setText('supportMonthly', supportPrice === 0 ? '0 €' : money(supportPrice));
+
+      // Compute one-time selections
+      let oneTime = CORE.rtu[plan];
+      const selected = [];
+      function addIfChecked(group) {
+        for (const [key, obj] of Object.entries(group)) {
+          const input = document.querySelector(`input[data-opt="${key}"]`);
+          if (input && input.checked) {
+            const price = obj[plan];
+            oneTime += (price || 0);
+            if ((price || 0) > 0) selected.push(`${obj.label}: ${money(price)}`);
+          }
+        }
+      }
+      addIfChecked(OPTIONAL); addIfChecked(APIS); addIfChecked(SUITE);
+
+      // Usage inputs & modes
+      const mSessions = +document.getElementById('sessions').value || 0;
+      const mPush     = +document.getElementById('push').value     || 0;
+      const mRest     = +document.getElementById('rest').value     || 0;
+
+      const sessMode  = document.getElementById('sessionsMode').value;
+      const pushMode  = document.getElementById('pushMode').value;
+      const restMode  = document.getElementById('restMode').value;
+
+      const bestSess  = bestUsagePricing(mSessions, SESSIONS.ppuUnit, SESSIONS.tiers, sessMode);
+      const bestPush  = bestUsagePricing(mPush,     PUSH.ppuUnit,     PUSH.tiers,     pushMode);
+      // If a 2026 customer is selected, REST pricing must be PPU using 2025 volumes
+      const bestRest  = bestUsagePricing(mRest,     REST.ppuUnit,     REST.tiers,     selected2026CustomerName ? 'PPU' : restMode);
+
+      // Totals
+      setText('oneTime', money(oneTime));
+      setText('supportM', money(supportPrice));
+      setText('sessionsCost', money(bestSess.monthlyCost));
+      setText('pushCost', money(bestPush.monthlyCost));
+      setText('restCost', money(bestRest.monthlyCost));
+
+      const grandMonthly = supportPrice + bestSess.monthlyCost + bestPush.monthlyCost + bestRest.monthlyCost;
+      const grandAnnual  = (supportPrice * 12) + bestSess.annualCost + bestPush.annualCost + bestRest.annualCost + oneTime;
+      setText('grandMonthly', money(grandMonthly));
+      setText('grandAnnual',  money(grandAnnual));
+
+      // Expose for 2025 compare
+      window.currentMonthly2026 = grandMonthly;
+      if (typeof refreshCustComputed === 'function') { try { refreshCustComputed(); } catch(e){} }
+
+      // Explanation text
+      const lines = [];
+      lines.push(`<strong>One-time features:</strong> ${selected.length ? selected.join(' · ') : 'RTU only'}`);
+      lines.push(`<strong>Sessions:</strong> ${bestSess.explain}`);
+      lines.push(`<strong>Push API:</strong> ${bestPush.explain}`);
+      lines.push(`<strong>REST API:</strong> ${bestRest.explain}${selected2026CustomerName ? ' (forced PPU from 2025 REST volumes)' : ''}`);
+      document.getElementById('explanations').innerHTML = lines.map(l => `• ${l}`).join('<br />');
+    }
+
+    // ---------- 2025 data (seed) ----------
+    const LS_KEY = 'emabler_customers_2025_v1';
+    function loadSavedCustomers(){ try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch(e){ return {}; } }
+    function saveCustomers(obj){ localStorage.setItem(LS_KEY, JSON.stringify(obj)); }
+
+    const PRESEEDED = {
+      "Aneo":  { plan:"Ultra", support:"Silver", invoice:19006.57, sessions:178966, rest:1261758, rest_pkgs:13, discount:"15% across items", discount_note:"15% discount on license, sessions, REST, support; plus Test env full price." },
+      "Helen": { plan:"Ultra", support:"Silver", invoice:8974.50,  sessions:41452,  rest:null,       rest_pkgs:null, discount:"10%", discount_note:"10% applied on Ultra rows; 2x Test env at list." },
+      "Lyse":  { plan:"Ultra", support:"Silver", invoice:6428.08,  sessions:44220,  rest:584474,     rest_pkgs:4,    discount:"19%", discount_note:"19% discount on all except Test env." },
+      "Laddel":{ plan:"Ultra", support:"Silver", invoice:6536.93,  sessions:62246,  rest:null,       rest_pkgs:null, discount:"20% adj.", discount_note:"Discount MRR line to adjust Feb invoice (calc with 20%)." },
+
+      // Aimo Park Group
+      "Aimo Park Finland": { plan:"Ultra", support:"Silver", invoice:2733.10, sessions:11158 },
+      "Aimo Park Norway":  { plan:"Ultra", support:"Silver", invoice:1543.76, sessions:4449  },
+      "Aimo Park Sweden":  { plan:"Ultra", support:"Silver", invoice:2665.12, sessions:16316 },
+
+      // S-Group (subset)
+      "HOK-Elanto":            { plan:"Ultra", support:"Platinum", invoice:7618.69, sessions:56219 },
+      "Osuuskauppa Arina":     { plan:"Ultra", support:"Platinum", invoice:2538.79, sessions:18734 },
+      "Osuuskauppa Hämeenmaa": { plan:"Ultra", support:"Platinum", invoice:4628.62, sessions:34155 },
+      "Osuuskauppa Keskimaa":  { plan:"Ultra", support:"Platinum", invoice:2310.44, sessions:17049 },
+      "Osuuskauppa KPO":       { plan:"Ultra", support:"Platinum", invoice:1539.76, sessions:11362 },
+      "Osuuskauppa Maakunta":  { plan:"Ultra", support:"Platinum", invoice:673.38,  sessions:4969  },
+      "Osuuskauppa PeeÄssä":   { plan:"Ultra", support:"Platinum", invoice:1967.05, sessions:14515 },
+      "Osuuskauppa Suur-Savo": { plan:"Ultra", support:"Platinum", invoice:1621.48, sessions:11965 },
+      "Osuuskauppa Varuboden-Osla": { plan:"Ultra", support:"Platinum", invoice:1577.30, sessions:11639 },
+      "Varuboden på Åland":    { plan:"Ultra", support:"Platinum", invoice:77.78,   sessions:574   },
+      "Turun Osuuskauppa":     { plan:"Ultra", support:"Platinum", invoice:1936.83, sessions:14292 },
+      "Pohjois-Karjalan Osuuskauppa": { plan:"Ultra", support:"Platinum", invoice:780.72, sessions:5761 },
+      "Satakunnan Osuuskauppa":{ plan:"Ultra", support:"Platinum", invoice:1027.63, sessions:7583 },
+      "Etelä-Karjalan Osuuskauppa": { plan:"Ultra", support:"Platinum", invoice:996.33, sessions:7352 },
+      "Etelä-Pohjanmaan Osuuskauppa": { plan:"Ultra", support:"Platinum", invoice:866.90, sessions:6397 },
+      "Koillismaan Osuuskauppa": { plan:"Ultra", support:"Platinum", invoice:173.19, sessions:1278 },
+      "Kymen Seudun Osuuskauppa": { plan:"Ultra", support:"Platinum", invoice:1744.53, sessions:12873 },
+      "Suur-Seudun Osuuskauppa SSO": { plan:"Ultra", support:"Platinum", invoice:1958.36, sessions:14451 },
+
+      // Other customers
+      "Lumme Energia": { plan:"Pro",     support:"Silver", invoice:7006.04, rest_pkgs:2 },
+      "MoveYou":       { plan:"Ultra",   support:"Silver", invoice:2780.33, sessions:903 },
+      "Movel":         { plan:"Ultra",   support:"Silver", invoice:9258.00, sessions:77602, rest_pkgs:1 },
+      "Klepp Energi":  { plan:"Pro",     support:"Bronze", invoice:1603.00, rest_pkgs:0 },
+      "Asseco Poland": { plan:"Pro",     support:"Bronze", invoice:558.67 },
+      "Parcandi":      { plan:"Pro",     support:"Bronze", invoice:899.00 },
+      "Parkit Sweden": { plan:"Pro",     support:"Bronze", invoice:1260.60 },
+      "Nexblue":       { plan:"Pro",     support:"Bronze", invoice:627.50, note:"Charger Testing" },
+      "Bender Smart Charging": { plan:"Pro", support:"Bronze", invoice:350.00, note:"Charger Certification monthly" },
+      "Flowbird UK":   { plan:"Pro",     support:"Bronze", invoice:590.00, discount:"-1450 MRR", discount_note:"To correlate with old pricing model" },
+      "Neste Markkinointi": { plan:"Pro", support:"Bronze", invoice:2001.73, discount:"-1090 MRR", discount_note:"Bridge to old pricing gap" },
+      "Destia":        { plan:"Pro",     support:"Bronze", invoice:544.36, discount:"75%", discount_note:"Introductory discount" },
+      "UTAC":          { plan:"Pro",     support:"Bronze", invoice:469.69, discount:"25%", discount_note:"Period 1–31 Aug 2025." },
+    };
+
+    function computeGroups(base){
+      const aimo = ['Aimo Park Finland','Aimo Park Norway','Aimo Park Sweden'];
+      const sgroup = ['HOK-Elanto','Osuuskauppa Arina','Osuuskauppa Hämeenmaa','Osuuskauppa Keskimaa','Osuuskauppa KPO','Osuuskauppa Maakunta','Osuuskauppa PeeÄssä','Osuuskauppa Suur-Savo','Osuuskauppa Varuboden-Osla','Varuboden på Åland','Turun Osuuskauppa','Pohjois-Karjalan Osuuskauppa','Satakunnan Osuuskauppa','Etelä-Karjalan Osuuskauppa','Etelä-Pohjanmaan Osuuskauppa','Koillismaan Osuuskauppa','Kymen Seudun Osuuskauppa','Suur-Seudun Osuuskauppa SSO'];
+      function combine(label, list){
+        let inv=0, sessions=0, rest=null, rest_pkgs=null; const plans=[], supports=[];
+        for(const n of list){ const d=base[n]; if(!d) continue; inv+=d.invoice||0; sessions+=d.sessions||0; plans.push(d.plan); supports.push(d.support); if(d.rest!=null){ rest=(rest||0)+d.rest; } if(d.rest_pkgs!=null){ rest_pkgs=(rest_pkgs||0)+d.rest_pkgs; } }
+        const freq = arr=>arr.filter(Boolean).reduce((m,x)=> (m[x]=(m[x]||0)+1,m),{});
+        const most = m=>Object.entries(m).sort((a,b)=>b[1]-a[1])[0]?.[0];
+        const plan = most(freq(plans)) || 'Ultra';
+        const support = most(freq(supports)) || 'Silver';
+        return [label, { plan, support, invoice:inv, sessions, rest, rest_pkgs }];
+      }
+      return Object.fromEntries([combine('Aimo Park Group', aimo), combine('S-Group', sgroup)]);
+    }
+
+    function rebuildCustomerSelect(){
+      const sel = document.getElementById('custSelect');
+      const base = { ...PRESEEDED, ...loadSavedCustomers() };
+      // remove individual Aimo Park and S-Group members from the dropdowns
+      const AIMO_MEMBERS = ['Aimo Park Finland','Aimo Park Norway','Aimo Park Sweden'];
+      const SGROUP_MEMBERS = ['HOK-Elanto','Osuuskauppa Arina','Osuuskauppa Hämeenmaa','Osuuskauppa Keskimaa','Osuuskauppa KPO','Osuuskauppa Maakunta','Osuuskauppa PeeÄssä','Osuuskauppa Suur-Savo','Osuuskauppa Varuboden-Osla','Varuboden på Åland','Turun Osuuskauppa','Pohjois-Karjalan Osuuskauppa','Satakunnan Osuuskauppa','Etelä-Karjalan Osuuskauppa','Etelä-Pohjanmaan Osuuskauppa','Koillismaan Osuuskauppa','Kymen Seudun Osuuskauppa','Suur-Seudun Osuuskauppa SSO'];
+      for (const k of [...AIMO_MEMBERS, ...SGROUP_MEMBERS]) { delete base[k]; }
+      const store = { ...base, ...computeGroups(PRESEEDED) };
+      const names = Object.keys(store).sort((a,b)=>a.localeCompare(b,'en'));
+      sel.innerHTML = '';
+      const total = names.reduce((sum,n)=> sum + (store[n].invoice||0), 0);
+      const opT=document.createElement('option'); opT.value='__TOTAL__'; opT.textContent=`TOTAL — 9/2025 sum: ${money(total)}`; sel.appendChild(opT);
+      for (const n of names){
+        const d=store[n]||{};
+        const tagParts=[];
+        if (d.support) tagParts.push(`Support: ${d.support}`);
+        if (d.rest_pkgs!=null) tagParts.push(`REST pkgs: ${d.rest_pkgs}`);
+        if (d.discount) tagParts.push(`Discount: ${d.discount}`);
+        const tag=tagParts.length?` • ${tagParts.join(' • ')}`:'';
+        const op=document.createElement('option'); op.value=n; op.textContent=`${n} — ${money(d.invoice||0)}${tag}`; sel.appendChild(op);
+      }
+      const opNew=document.createElement('option'); opNew.value='__new__'; opNew.textContent='➕ New…'; sel.appendChild(opNew);
+      return store;
+    }
+
+    function build2026CustomerSelect(){
+      const sel = document.getElementById('cust2026'); sel.innerHTML='';
+      const base = { ...PRESEEDED, ...loadSavedCustomers() };
+      const AIMO_MEMBERS = ['Aimo Park Finland','Aimo Park Norway','Aimo Park Sweden'];
+      const SGROUP_MEMBERS = ['HOK-Elanto','Osuuskauppa Arina','Osuuskauppa Hämeenmaa','Osuuskauppa Keskimaa','Osuuskauppa KPO','Osuuskauppa Maakunta','Osuuskauppa PeeÄssä','Osuuskauppa Suur-Savo','Osuuskauppa Varuboden-Osla','Varuboden på Åland','Turun Osuuskauppa','Pohjois-Karjalan Osuuskauppa','Satakunnan Osuuskauppa','Etelä-Karjalan Osuuskauppa','Etelä-Pohjanmaan Osuuskauppa','Koillismaan Osuuskauppa','Kymen Seudun Osuuskauppa','Suur-Seudun Osuuskauppa SSO'];
+      for (const k of [...AIMO_MEMBERS, ...SGROUP_MEMBERS]) { delete base[k]; }
+      const store = { ...base, ...computeGroups(PRESEEDED) };
+      const names = Object.keys(store).sort((a,b)=>a.localeCompare(b,'en'));
+      for(const n of names){ const op=document.createElement('option'); op.value=n; op.textContent=n; sel.appendChild(op); }
+      sel.value = names.includes('Aneo') ? 'Aneo' : names[0];
+      selected2026CustomerName = sel.value;
+    }
+
+    function ensure2025GroupsAvailable(){ rebuildCustomerSelect(); }
+
+    function loadCustomerIntoForm(name, store){
+      if (name==='__TOTAL__'){
+        const total = Object.values(store).reduce((sum,d)=>sum+(d.invoice||0),0);
+        document.getElementById('custName').value = 'TOTAL (all customers)';
+        document.getElementById('custPlan').value = 'Ultra';
+        document.getElementById('custSupport').value = 'Silver';
+        document.getElementById('custInvoice').value = total.toFixed(2);
+        document.getElementById('custSessions').value = 0;
+        document.getElementById('custREST').value = 0;
+        refreshCustComputed();
+        return;
+      }
+      const raw = store[name] || {};
+      const d = { ...raw };
+      d.plan = normalizePlanUI(d.plan || 'Ultra');
+      d.support = normalizeSupportUI(d.support || 'Silver');
+
+      document.getElementById('custName').value = name || '';
+      document.getElementById('custPlan').value = d.plan;
+      document.getElementById('custSupport').value = d.support;
+      document.getElementById('custInvoice').value = d.invoice ?? 0;
+      document.getElementById('custSessions').value = d.sessions ?? 0;
+      document.getElementById('custREST').value = d.rest ?? (d.rest_pkgs!=null ? Math.max(0, 200000 + d.rest_pkgs*100000 - 1) : 0);
+      refreshCustComputed();
+    }
+
+    function saveCurrentCustomer(){
+      const name = (document.getElementById('custName').value||'').trim();
+      if(!name){ alert('Enter a customer name first.'); return; }
+      const obj = loadSavedCustomers();
+      obj[name] = {
+        plan: document.getElementById('custPlan').value,
+        support: document.getElementById('custSupport').value,
+        invoice: +document.getElementById('custInvoice').value || 0,
+        sessions: +document.getElementById('custSessions').value || 0,
+        rest: +document.getElementById('custREST').value || 0,
+      };
+      saveCustomers(obj);
+      rebuildCustomerSelect();
+      document.getElementById('custSelect').value = name;
+    }
+
+    function refreshCustComputed(){
+      const actual = +document.getElementById('custInvoice').value || 0;
+      const with2026 = (window.currentMonthly2026 || 0);
+      const planNow = document.getElementById('custPlan').value;
+      let supportNow = document.getElementById('custSupport').value;
+      const mSessions = +document.getElementById('custSessions').value || 0;
+      const mREST = +document.getElementById('custREST').value || 0;
+
+      // Support (2025)
+      let supportM2025 = SUPPORT[supportNow][planNow];
+      if (supportM2025 === null) { // Bronze not allowed on Infinity
+        supportNow = 'Silver';
+        supportM2025 = SUPPORT['Silver'][planNow];
+        const sel = document.getElementById('custSupport'); if (sel) sel.value = 'Silver';
+      }
+
+      // Sessions (2025): only on Ultra
+      let sessions2025 = 0;
+      if (planNow === 'Ultra') {
+        const sess = bestUsagePricing(mSessions, SESSIONS.ppuUnit, SESSIONS.tiers, 'AUTO');
+        sessions2025 = sess.monthlyCost;
+      }
+
+      // REST (2025): first 200k included, 100k steps @ 150€
+      const REST_INCLUDED = 200_000; const REST_STEP = 100_000; const REST_PKG_PRICE = 150;
+      const restOver = Math.max(0, mREST - REST_INCLUDED);
+      const restPkgs = Math.ceil(restOver / REST_STEP);
+      const rest2025 = restPkgs * REST_PKG_PRICE;
+
+      const total2025 = supportM2025 + sessions2025 + rest2025;
+
+      // Output
+      setText('custWith2026V', money(with2026));
+      setText('custActualV', money(actual));
+      const diff = with2026 - actual; // compare 2026 estimate vs 2025 actual per user request
+      const el = document.getElementById('custDiffV');
+      el.textContent = money(diff);
+      el.classList.toggle('save', diff < 0);
+      el.classList.toggle('warn', diff > 0);
+
+      // REST hint
+      const hint = restPkgs>0
+        ? `Includes 200k. Overage ${restOver.toLocaleString()} → ${restPkgs} × 100k @ 150 € = ${money(rest2025)}`
+        : '200k/month included.';
+      const hEl = document.getElementById('custRESTCalcHint'); if (hEl) hEl.textContent = hint;
+
+      // Notes
+      const notes = [];
+      notes.push(`2025 Support (${supportNow} on ${planNow}): ${money(supportM2025)}`);
+      notes.push(`2025 Sessions (${planNow==='Ultra' ? 'chargeable' : 'included'}): ${money(sessions2025)}`);
+      notes.push(`2025 REST: ${hint}`);
+      document.getElementById('cust2025Notes').innerHTML = notes.map(n=>`• ${n}`).join('<br/>' );
+    }
+
+    // ---------- Wire events ----------
+    document.getElementById('cust2026').addEventListener('change', () => {
+      const name = document.getElementById('cust2026').value;
+      selected2026CustomerName = name || null;
+      const store = { ...PRESEEDED, ...computeGroups(PRESEEDED), ...loadSavedCustomers() };
+      const d = store[name] || {};
+      const plan2026    = mapPlan2026From2025(d.plan || 'Pro');
+      const support2026 = normalizeSupportUI(d.support || 'Silver');
+      document.getElementById('plan').value     = plan2026;
+      document.getElementById('support').value  = support2026;
+
+      // Prefill usage from 2025 snapshot
+      const mSessions = +d.sessions || 0;
+      const mRest     = (d.rest != null) ? +d.rest : (d.rest_pkgs!=null ? Math.max(0, 200000 + d.rest_pkgs*100000 - 1) : 0);
+      document.getElementById('sessions').value = mSessions;
+      document.getElementById('rest').value     = mRest;
+      // Force REST to PPU for 2026 when a mapped customer is selected
+      const restModeSel = document.getElementById('restMode');
+      if (restModeSel) { restModeSel.value = 'PPU'; }
+
+      // Sync 2025 dropdown to same customer (ensure groups are present)
+      ensure2025GroupsAvailable();
+      const custSel = document.getElementById('custSelect');
+      let has=false; for (const o of custSel.options) { if (o.value===name) { has=true; break; } }
+      if (has) custSel.value = name; // else leave prior selection (e.g., TOTAL)
+      const st = { ...PRESEEDED, ...computeGroups(PRESEEDED), ...loadSavedCustomers() };
+      loadCustomerIntoForm(custSel.value, st);
+      refresh();
+    });
+
+    document.getElementById('plan').addEventListener('change', refresh);
+    document.getElementById('support').addEventListener('change', refresh);
+    ['sessions','push','rest'].forEach(id => document.getElementById(id).addEventListener('input', refresh));
+    document.querySelectorAll('input[type="checkbox"][data-opt]').forEach(el => el.addEventListener('change', refresh));
+    ['sessionsMode','pushMode','restMode'].forEach(id => document.getElementById(id).addEventListener('change', refresh));
+
+    // 2025 events
+    (function init2025(){
+      const store = rebuildCustomerSelect();
+      document.getElementById('custSelect').value = '__TOTAL__';
+      loadCustomerIntoForm('__TOTAL__', store);
+
+      document.getElementById('custSelect').addEventListener('change', () => {
+        const st = { ...PRESEEDED, ...computeGroups(PRESEEDED), ...loadSavedCustomers() };
+        const sel = document.getElementById('custSelect').value;
+        if (sel === '__new__') {
+          document.getElementById('custName').value = '';
+          document.getElementById('custInvoice').value = 0;
+          document.getElementById('custSessions').value = 0;
+          document.getElementById('custREST').value = 0;
+          document.getElementById('custPlan').value = 'Ultra';
+          document.getElementById('custSupport').value = 'Silver';
+          refreshCustComputed();
+        } else {
+          loadCustomerIntoForm(sel, st);
+        }
+      });
+      ['custPlan','custSupport','custInvoice','custSessions','custREST'].forEach(id=>{
+        const el=document.getElementById(id); el.addEventListener('input', refreshCustComputed); el.addEventListener('change', refreshCustComputed);
+      });
+      document.getElementById('custSave').addEventListener('click', saveCurrentCustomer);
+    })();
+
+    // ---------- Initialize (order matters) ----------
+    (function init(){
+      buildTierOptions('sessionsMode', SESSIONS);
+      buildTierOptions('pushMode',     PUSH);
+      buildTierOptions('restMode',     REST);
+      for (const key of Object.keys(OPTIONAL)) document.getElementById('p_' + key).textContent = '';
+      for (const key of Object.keys(APIS))     document.getElementById('p_' + key).textContent = '';
+      for (const key of Object.keys(SUITE))    document.getElementById('p_' + key).textContent = '';
+      build2026CustomerSelect();
+      refresh();
+    })();
+
+    // ---------- Tests (console) ----------
+    (function tests(){
+      console.group('%cPricing tests','color:#8ca0ff');
+      console.assert(typeof bestUsagePricing==='function','bestUsagePricing is defined');
+      // Grouping presence
+      try {
+        const headerSel = document.getElementById('cust2026');
+        const options = [...headerSel.options].map(o=>o.value);
+        console.assert(options.includes('Aimo Park Group'),'Has Aimo Park Group');
+        console.assert(options.includes('S-Group'),'Has S-Group');
+        console.assert(!options.includes('Aimo Park Finland'),'Hides Aimo Park Finland');
+      } catch(e){}
+      // Wire change: simulate selecting Aneo if present
+      try {
+        const headerSel = document.getElementById('cust2026');
+        if ([...headerSel.options].some(o=>o.value==='Aneo')) {
+          headerSel.value='Aneo'; headerSel.dispatchEvent(new Event('change'));
+        }
+      } catch(e){}
+      console.groupEnd();
+    })();
+  </script>
+</body>
+</html>
